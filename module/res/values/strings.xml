@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">OhMy Native Installer</string>
+    <string name="module_desc">Skip Motorola China (PRC) install/uninstall flow and use the built-in AOSP PackageInstaller UI. Reversible: disable the module and force-stop the package installer.</string>
+    <string-array name="xposed_scope">
+        <item>com.android.packageinstaller</item>
+        <item>android</item>
+    </string-array>
+</resources>

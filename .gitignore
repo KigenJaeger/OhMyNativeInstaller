@@ -1,0 +1,11 @@
+# 签名密钥与备份（勿上传）
+*.keystore
+*.jks
+backup/
+_probe/
+module/build/
+testapps/build/
+# 仅保留最新发布 APK
+dist/*.idsig
+dist/OhMyNativeInstaller-v1.[0-8].apk
+dist/testapps/keys/
