@@ -8,7 +8,7 @@ export JAVA_HOME=/d/environment/jdk21/jdk-21.0.13+9
 JAVA_WIN="D:\\environment\\jdk21\\jdk-21.0.13+9\\bin\\java.exe"
 BT_WIN="D:\\environment\\sdk\\build-tools\\36.0.0"
 AJ_WIN="D:\\environment\\sdk\\platforms\\android-37.0\\android.jar"
-API_WIN="D:\\Personal\\Desktop\\Projects\\OhMyInstaller\\module\\libs\\api-82.jar"
+API_WIN="$(cygpath -w "$ROOT/libs/api-82.jar")"
 BT=/d/environment/sdk/build-tools/36.0.0
 AJ=/d/environment/sdk/platforms/android-37.0/android.jar
 WIN() { cygpath -m "$1"; }
@@ -57,18 +57,20 @@ echo "[5/6] zipalign"
 "$BT/zipalign.exe" -f -p 4 "$OUT/apk/base.apk" "$OUT/apk/unsigned-aligned.apk"
 
 echo "[6/6] sign"
+# 签名口令从环境变量读取，不写进仓库；跑之前先 export OHMY_KS_PASS=<口令>
+KS_PASS="${OHMY_KS_PASS:?set OHMY_KS_PASS to your keystore/key password}"
 KS="$ROOT/ohmyinstaller.keystore"
 if [ ! -f "$KS" ]; then
   "$JAVA_HOME/bin/keytool" -genkeypair -keystore "$(cygpath -w "$KS")" \
-    -storepass ohmyinstaller -keypass ohmyinstaller \
+    -storepass "$KS_PASS" -keypass "$KS_PASS" \
     -alias ohmyinstaller -keyalg RSA -keysize 2048 -validity 10000 \
     -dname "CN=OhMy Native Installer, O=OhMy, C=CN"
 fi
 mkdir -p "$ROOT/../dist"
 FINAL="$ROOT/../dist/OhMyNativeInstaller-v1.9.apk"
 "$JAVA_WIN" -jar "$BT_WIN\\lib\\apksigner.jar" sign \
-  --ks "$(cygpath -w "$KS")" --ks-pass pass:ohmyinstaller \
-  --key-pass pass:ohmyinstaller --out "$(cygpath -w "$FINAL")" \
+  --ks "$(cygpath -w "$KS")" --ks-pass "pass:$KS_PASS" \
+  --key-pass "pass:$KS_PASS" --out "$(cygpath -w "$FINAL")" \
   "$(cygpath -w "$OUT/apk/unsigned-aligned.apk")"
 "$JAVA_WIN" -jar "$BT_WIN\\lib\\apksigner.jar" verify --print-certs "$(cygpath -w "$FINAL")" | head -4
 echo "Built: $FINAL"

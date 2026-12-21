@@ -40,7 +40,7 @@ if (Build.IS_PRC_PRODUCT && !MotoUtils.shouldUseNativeFlowForPackage(ctx, callin
 - `dist/OhMyNativeInstaller-v1.2.apk` — （versionCode 3）：v1.1 全部内容 + 系统框架（system_server）核心破解 hook（默认全关，读不到配置=全关）：`enable_downgrade`（降级安装）、`enable_sig_bypass`（不同签名覆盖），`SettingsActivity` 程序化开关界面；包名前缀保护 android/com.android./com.motorola./com.lenovo./com.zui./com.google./com.qualcomm.、共享 uid 不绕过、每 hook try/catch fail-safe。testOnly 开关为预留未实现。
 - `dist/OhMyNativeInstaller-v1.1.apk` — （versionCode 2）：在 v1.0 基础上增加 ① 安装器自身遥测清零（hook `PiaStagesLatencyTracker.stopRecordingAndLog()` 空实现，不再写 StatsLog atom 1320）② 修复「卸载后仍显示更新」的陈旧文案（`InstallationFragment.onResume` 重查 `InstallRepository.isAppUpdating` 并刷新）
 - `dist/OhMyNativeInstaller-v1.0.apk` — 首版（仅强制走 AOSP 原生 v2 流程）
-- `module/` — 模块源码与无 Gradle 构建脚本 `module/build.sh`（javac + d8 + aapt2 + zipalign + apksigner）
+- `module/` — 模块源码与无 Gradle 构建脚本 `module/build.sh`（javac + d8 + aapt2 + zipalign + apksigner）。签名口令不写在脚本里：构建前 `export OHMY_KS_PASS=<口令>`；首次运行会用该口令生成本地的 `module/ohmyinstaller.keystore`（已在 .gitignore 忽略，勿上传）
 - `scripts/installer-network-block.sh` — v1.1 网络层阻断：用 root iptables/ip6tables 拦截 uid 10129（`com.android.packageinstaller`）的所有外联，`apply|remove|status`，可撤销；硬重启失效，软重启（重启 zygote/system_server 不重开内核）预期保留，以 `status` 实测为准
 - `scripts/backup-lsposed.sh` / `scripts/rollback-v1.2.sh` — 为 v1.2「系统框架」作用域准备的 LSPosed 配置备份与紧急恢复脚本
 - `docs/research-core-patch-feasibility.md` — 核心破解/遥测调研（含 §7 安装器遥测清单）
